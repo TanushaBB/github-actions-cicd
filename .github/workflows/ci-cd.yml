@@ -75,6 +75,7 @@ jobs:
           cache: maven
 
       - name: Generate dependency vulnerability report
+       continue-on-error: true
        run: |
          for attempt in 1 2 3; do
            echo "Dependency-Check attempt $attempt of 3"
@@ -91,8 +92,6 @@ jobs:
          done
          echo "Dependency-Check failed after 3 attempts."
          exit 1
-      continue-on-error: true
-
       - name: Upload SCA report
         if: always()
         uses: actions/upload-artifact@v4
