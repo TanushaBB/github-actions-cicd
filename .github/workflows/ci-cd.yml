@@ -61,26 +61,27 @@ jobs:
           category: "/language:java"
 
   dependency-scan:
-    name: Software Composition Analysis (OWASP Dependency-Check)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: maven
-
-      - name: Generate dependency vulnerability report
+   name: Software Composition Analysis (OWASP Dependency-Check)
+   runs-on: ubuntu-latest
+   steps:
+     - name: Checkout source
+       uses: actions/checkout@v4
+     - name: Set up Java 17
+       uses: actions/setup-java@v4
+       with:
+         distribution: temurin
+         java-version: "17"
+         cache: maven
+     - name: Generate dependency vulnerability report
        continue-on-error: true
        run: |
          for attempt in 1 2 3; do
            echo "Dependency-Check attempt $attempt of 3"
+           set +e
            mvn --batch-mode --no-transfer-progress org.owasp:dependency-check-maven:10.0.4:check -Dformat=HTML -DfailBuildOnCVSS=7
            result=$?
+           set -e
+           
            if [ "$result" -eq 0 ]; then
              echo "Dependency-Check completed successfully."
              exit 0
@@ -92,16 +93,14 @@ jobs:
          done
          echo "Dependency-Check failed after 3 attempts."
          exit 1
-      - name: Upload SCA report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: dependency-check-report
-          path: |
-            target/dependency-check-report.html
-            target/dependency-check-report.json
-          if-no-files-found: warn
-          retention-days: 30
+     - name: Upload SCA report
+       if: always()
+       uses: actions/upload-artifact@v4
+       with:
+         name: dependency-check-report
+         path: target/dependency-check-report.html
+         if-no-files-found: warn
+         retention-days: 14
 
   notify:
     name: Workflow Notification
