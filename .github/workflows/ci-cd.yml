@@ -75,11 +75,22 @@ jobs:
           cache: maven
 
       - name: Generate dependency vulnerability report
-        run: >
-          mvn --batch-mode --no-transfer-progress
-          org.owasp:dependency-check-maven:10.0.4:check
-          -Dformat=HTML
-          -DfailBuildOnCVSS=7
+       run: |
+         for attempt in 1 2 3; do
+           echo "Dependency-Check attempt $attempt of 3"
+           mvn --batch-mode --no-transfer-progress org.owasp:dependency-check-maven:10.0.4:check -Dformat=HTML -DfailBuildOnCVSS=7
+           result=$?
+           if [ "$result" -eq 0 ]; then
+             echo "Dependency-Check completed successfully."
+             exit 0
+           fi
+           if [ "$attempt" -lt 3 ]; then
+             echo "Scan failed. Waiting 60 seconds before retry..."
+             sleep 60
+           fi
+         done
+         echo "Dependency-Check failed after 3 attempts."
+         exit 1
         continue-on-error: true
 
       - name: Upload SCA report
