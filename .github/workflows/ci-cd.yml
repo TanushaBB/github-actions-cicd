@@ -161,6 +161,7 @@ jobs:
           retention-days: 14
 
   notify:
+    if: false
     name: Send Pipeline Notification
     runs-on: ubuntu-latest
     needs:
