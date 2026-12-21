@@ -161,7 +161,6 @@ jobs:
           retention-days: 14
 
   notify:
-    if: false
     name: Send Pipeline Notification
     runs-on: ubuntu-latest
     needs:
@@ -169,7 +168,7 @@ jobs:
       - snyk_sca
       - codeql
       - reports
-    if: always()
+    if: false
     timeout-minutes: 5
     steps:
       - name: Send email notification
