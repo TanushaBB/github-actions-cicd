@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload Snyk SCA report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-snyk-sca-report
           path: snyk-report.json
@@ -153,7 +153,7 @@ jobs:
 
       - name: Upload consolidated downloadable reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-pipeline-reports
           path: pipeline-artifacts/
